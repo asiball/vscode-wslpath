@@ -3,8 +3,13 @@
   "displayName": "WSL Path Copier",
   "description": "Copy WSL files and folders as Windows paths.",
   "version": "0.0.1",
-  "publisher": "local",
+  "publisher": "asiball",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asiball/vscode-wslpath.git"
+  },
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -13,16 +18,18 @@
   ],
   "keywords": [
     "wsl",
+    "wslpath",
     "path",
+    "windows path",
+    "copy path",
+    "remote",
     "clipboard"
   ],
   "extensionKind": [
     "workspace"
   ],
   "main": "./out/extension.js",
-  "activationEvents": [
-    "onCommand:vscode-wslpath.copyWindowsPath"
-  ],
+  "activationEvents": [],
   "contributes": {
     "commands": [
       {
@@ -44,16 +51,10 @@
           "group": "navigation@9"
         }
       ]
-    },
-    "keybindings": [
-      {
-        "command": "vscode-wslpath.copyWindowsPath",
-        "key": "ctrl+alt+c",
-        "when": "editorTextFocus && remoteName == wsl"
-      }
-    ]
+    }
   },
   "scripts": {
+    "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "check": "tsc --noEmit -p ./"
   },
