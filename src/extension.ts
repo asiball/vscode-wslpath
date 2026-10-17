@@ -40,7 +40,7 @@ export function activate(context: vscode.ExtensionContext): void {
                     const windowsPaths = await Promise.all(
                         targets.map(async (uri) => {
                             const { stdout } = await execFileAsync("wslpath", ["-w", uri.fsPath]);
-                            const windowsPath = stdout.trim();
+                            const windowsPath = stdout.replace(/\r?\n$/, "");
 
                             if (!windowsPath) {
                                 throw new Error("wslpath returned an empty path.");
