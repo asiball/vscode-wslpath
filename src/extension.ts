@@ -1,8 +1,20 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import * as vscode from "vscode";
+import {
+    copiedMessage,
+    pickTargets,
+    toClipboardText,
+    toWindowsPaths,
+    type WslpathRunner,
+} from "./windowsPath";
 
 const execFileAsync = promisify(execFile);
+
+const runWslpath: WslpathRunner = async (fsPath) => {
+    const { stdout } = await execFileAsync("wslpath", ["-w", fsPath]);
+    return stdout;
+};
 
 export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
@@ -16,11 +28,11 @@ export function activate(context: vscode.ExtensionContext): void {
                     return;
                 }
 
-                const targets = selected?.length
-                    ? selected
-                    : [resource ?? vscode.window.activeTextEditor?.document.uri].filter(
-                          (uri): uri is vscode.Uri => uri !== undefined
-                      );
+                const targets = pickTargets(
+                    resource,
+                    selected,
+                    vscode.window.activeTextEditor?.document.uri
+                );
 
                 if (targets.length === 0) {
                     void vscode.window.showErrorMessage(
@@ -37,25 +49,13 @@ export function activate(context: vscode.ExtensionContext): void {
                 }
 
                 try {
-                    const windowsPaths = await Promise.all(
-                        targets.map(async (uri) => {
-                            const { stdout } = await execFileAsync("wslpath", ["-w", uri.fsPath]);
-                            const windowsPath = stdout.replace(/\r?\n$/, "");
-
-                            if (!windowsPath) {
-                                throw new Error("wslpath returned an empty path.");
-                            }
-
-                            return windowsPath;
-                        })
+                    const windowsPaths = await toWindowsPaths(
+                        targets.map((uri) => uri.fsPath),
+                        runWslpath
                     );
 
-                    await vscode.env.clipboard.writeText(windowsPaths.join("\n"));
-                    void vscode.window.showInformationMessage(
-                        windowsPaths.length === 1
-                            ? `Copied Windows path: ${windowsPaths[0]}`
-                            : `Copied ${windowsPaths.length} Windows paths.`
-                    );
+                    await vscode.env.clipboard.writeText(toClipboardText(windowsPaths));
+                    void vscode.window.showInformationMessage(copiedMessage(windowsPaths));
                 } catch (error) {
                     const detail = error instanceof Error ? ` ${error.message}` : "";
                     void vscode.window.showErrorMessage(
