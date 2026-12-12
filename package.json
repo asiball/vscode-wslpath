@@ -2,7 +2,7 @@
   "name": "vscode-wslpath",
   "displayName": "WSL Path Copier",
   "description": "Copy WSL files and folders as Windows paths.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "asiball",
   "license": "MIT",
   "repository": {
