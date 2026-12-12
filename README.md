@@ -10,10 +10,10 @@ Right-click a file or folder in a Remote - WSL window and copy its **Windows pat
 
 Paste the result into File Explorer or any other Windows app.
 
-![The WSL Path: Copy Windows Path command in the Explorer context menu](images/screenshot-context-menu.png)
-
 - `Ubuntu` is replaced with the name of your WSL distribution.
 - Some Windows versions return `\\wsl$\<distribution>\...` instead of `\\wsl.localhost\<distribution>\...`. The extension copies whatever `wslpath -w` returns.
+
+![The WSL Path: Copy Windows Path command in the Explorer context menu](images/screenshot-context-menu.png)
 
 ## Use
 
